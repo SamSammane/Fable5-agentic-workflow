@@ -1,0 +1,14 @@
+# Forbidden patterns (one extended-regex per line). Changed files are scanned;
+# any match blocks the commit. Lines starting with # are comments.
+#
+# This is the generic form of project pattern rules. Examples (uncomment/edit):
+#
+# Direct ORM calls that bypass the RLS context helpers:
+# (^|[^.])prisma\.(?!.*with(User|Admin|System)Context)
+#
+# Debugging leftovers:
+# console\.log\(
+# debugger;
+#
+# TODO/FIXME left in shipped code:
+# (TODO|FIXME):

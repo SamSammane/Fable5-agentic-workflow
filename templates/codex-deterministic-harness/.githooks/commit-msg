@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Enforce SAFe commit format. Fires for Codex, Claude, and humans alike.
+exec bash "$(git rev-parse --show-toplevel)/scripts/gates/commit-format.sh" "$1"

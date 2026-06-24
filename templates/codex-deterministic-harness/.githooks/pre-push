@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# The hard gate. A push that would open/update a PR cannot happen unless
+# independent verification passed AND the tests are green right now.
+set -euo pipefail
+ROOT="$(git rev-parse --show-toplevel)"
+# shellcheck source=/dev/null
+[ -f "$ROOT/.workflow/config.sh" ] && source "$ROOT/.workflow/config.sh"
+
+branch="$(git -C "$ROOT" branch --show-current)"
+if [ "$branch" = "${MAIN_BRANCH:-main}" ]; then
+  echo "❌ direct push to ${MAIN_BRANCH:-main} is not allowed" >&2
+  exit 1
+fi
+
+bash "$ROOT/scripts/gates/verify-state.sh"
+bash "$ROOT/scripts/gates/qas-approved.sh"

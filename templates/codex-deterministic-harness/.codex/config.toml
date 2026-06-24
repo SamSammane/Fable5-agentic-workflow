@@ -1,0 +1,42 @@
+# =============================================================================
+# Codex CLI configuration -- deterministic harness flavor
+# Docs: https://github.com/openai/codex  (config.toml reference)
+#
+# Codex has no in-session tool-interception hooks (unlike Claude Code), so
+# enforcement here is split:
+#   - approval_policy + sandbox  -> least privilege at the action layer
+#   - git hooks + CI             -> the deterministic gates (provider-agnostic)
+#   - AGENTS.md                  -> the operating contract Codex reads natively
+# =============================================================================
+
+# Model the agent runs as. Replace with your provisioned model.
+model = "{{CODEX_MODEL}}"
+
+# Reasoning effort for capable models: "low" | "medium" | "high".
+model_reasoning_effort = "high"
+
+# Least privilege at the action layer.
+#   "untrusted"  -> approve anything not known-safe (most conservative)
+#   "on-failure" -> auto-run; ask only when a command fails
+#   "on-request" -> agent asks when it wants escalation
+#   "never"      -> never ask (only with a strict sandbox)
+approval_policy = "on-request"
+
+# Filesystem/network blast radius.
+#   "read-only" | "workspace-write" | "danger-full-access"
+sandbox_mode = "workspace-write"
+
+[sandbox_workspace_write]
+# Network is off by default; gates run local commands. Flip to true only if
+# your TEST_COMMAND needs the network.
+network_access = false
+
+# Make Codex read the operating contract on every run.
+project_doc_max_bytes = 32768
+
+# --- MCP servers (optional) -------------------------------------------------
+# Codex speaks MCP natively. Add the system-of-record / tracker here.
+# [mcp_servers.tracker]
+# command = "npx"
+# args = ["-y", "@your/tracker-mcp"]
+# env = { API_KEY = "..." }

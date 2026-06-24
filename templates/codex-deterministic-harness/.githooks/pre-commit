@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Cheap, fast, deterministic screens before a commit is recorded.
+set -euo pipefail
+ROOT="$(git rev-parse --show-toplevel)"
+bash "$ROOT/scripts/gates/secrets-scan.sh"
+bash "$ROOT/scripts/gates/forbidden-patterns.sh"

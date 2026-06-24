@@ -1,0 +1,54 @@
+# =============================================================================
+# The non-bypassable backstop. CI re-runs the SAME gate scripts the local
+# hooks run, server-side. An agent can lie locally; it cannot make a required
+# check go green without the thing actually passing.
+#
+# Mark this job a required status check in branch protection.
+# =============================================================================
+name: Codex Gates
+
+on:
+  pull_request:
+    branches: ["**"]
+  push:
+    branches-ignore: []
+
+concurrency:
+  group: codex-gates-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gates:
+    name: Deterministic gates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # gates diff against the base branch
+
+      - name: Install jq
+        run: sudo apt-get update && sudo apt-get install -y jq
+
+      # If your TEST_COMMAND needs a toolchain, set it up here
+      # (actions/setup-node, setup-python, etc.) before the gates run.
+
+      - name: Workflow state valid
+        run: bash scripts/gates/verify-state.sh
+
+      - name: Acceptance criteria exist
+        run: bash scripts/gates/ac-exists.sh
+
+      - name: Commit format
+        run: bash scripts/gates/commit-format.sh
+
+      - name: Secrets scan
+        run: bash scripts/gates/secrets-scan.sh
+
+      - name: Forbidden patterns
+        run: bash scripts/gates/forbidden-patterns.sh
+
+      - name: Tests / typecheck / lint
+        run: bash scripts/gates/tests-pass.sh
+
+      - name: Independent verification (QAS)
+        run: bash scripts/gates/qas-approved.sh
